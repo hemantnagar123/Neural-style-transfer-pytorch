@@ -85,8 +85,8 @@ For those interested in **retraining** or **fine‑tuning** the style models, th
 
 1. **Image Preprocessing**:
 
-   * Rescale & center-crop to 256×256 px
-   * Convert to tensor in `[0, 1]` range
+   * Resize to 256×256 px
+   * Convert to a tensor in `[0, 255]` range
 
 2. **Model Inference**:
 
@@ -113,7 +113,7 @@ For those interested in **retraining** or **fine‑tuning** the style models, th
 * **Residual Blocks** *(5 blocks)*:
 
   $$
-    \mathrm{Block}(x) = x + \mathrm{Conv2d}\bigl(\mathrm{ReLU}(\mathrm{IN}(\mathrm{Conv2d}(x)))\bigr)
+    \mathrm{Block}(x) = x + \mathrm{IN}\bigl(\mathrm{Conv2d}\bigl(\mathrm{ReLU}(\mathrm{IN}(\mathrm{Conv2d}(x)))\bigr)\bigr)
   $$
 
 * **Decoder**:
@@ -122,12 +122,35 @@ For those interested in **retraining** or **fine‑tuning** the style models, th
   * Upsample ×2 → `ConvLayer(64→32, ...)` + `InstanceNorm` + ReLU
   * `ConvLayer(32→3, 9×9, stride=1)` → output image
 
-### Loss Functions *(during training)*
+### Loss Functions *(during training)*
 
-<img width="833" height="441" alt="image" src="https://github.com/user-attachments/assets/8ead11f1-68ef-46b0-8e9c-44caa602922d" />
+`train_styles.py` compares images with a pretrained **VGG16** network, not pixel by pixel. It uses the features $F_1$ to $F_4$ from four of its layers: `relu1_2`, `relu2_2`, `relu3_3` and `relu4_3`.
 
+In the formulas, $x$ is the photo, $s$ is the style image and $y$ is the output of TransformerNet.
 
-*(These losses were used while training the models available in **`saved_models/`**.)*
+**Content loss:** the output should show the same things as the photo.
+
+```math
+L_{content} = \mathrm{MSE}(F_3(y), F_3(x))
+```
+
+**Gram matrix:** shows which features appear together. This describes the style without the layout. $C$, $H$ and $W$ are the channels, height and width of the features.
+
+```math
+G_l(y)_{ij} = \frac{1}{C H W} \sum_{k} F_l(y)_{ik} F_l(y)_{jk}
+```
+
+**Style loss:** the output should have the same style as the style image.
+
+```math
+L_{style} = \sum_{l=1}^{4} \mathrm{MSE}(G_l(y), G_l(s))
+```
+
+**Total loss:**
+
+```math
+L = L_{content} + 10^5 \cdot L_{style}
+```
 
 ---
 
