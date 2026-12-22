@@ -57,8 +57,8 @@ For those interested in **retraining** or **fine‑tuning** the style models, th
 1. **Clone the repo**
 
    ```bash
-   git clone https://github.com/LASTHALFBLOODPRINCE/Neural-style-transfer-pytorch.git
-   cd neural-style-transfer
+   git clone https://github.com/hemantnagar123/Neural-style-transfer-pytorch.git
+   cd Neural-style-transfer-pytorch
    ```
 
 2. **Install dependencies**

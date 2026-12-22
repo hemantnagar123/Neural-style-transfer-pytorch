@@ -90,9 +90,9 @@ for style_name, style_img in style_images.items():
             loss.backward()
             optimizer.step()
 
-        print(f"Epoch {epoch}/{EPOCHS} — Loss: {loss.item():.2f}")
+        print(f"Epoch {epoch}/{EPOCHS} - Loss: {loss.item():.2f}")
 
     # save the trained model for this style
     out_path = os.path.join(OUT_DIR, f"{style_name}.pth")
     torch.save(model.state_dict(), out_path)
-    print(f"Saved → {out_path}\n")
+    print(f"Saved: {out_path}\n")
